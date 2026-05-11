@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RITUAL SLOT — On-Chain</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Share+Tech+Mono&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ── THEME TOKENS ── */
+:root[data-theme="light"] {
+  --bg:       #eceae8;
+  --bg2:      #f6f5f3;
+  --bg3:      #e0deda;
+  --panel:    rgba(251,250,248,0.90);
+  --panel2:   rgba(251,250,248,0.72);
+  --border:   rgba(62,207,142,0.18);
+  --border2:  rgba(62,207,142,0.28);
+  --text:     #111110;
+  --text2:    #3d3d3a;
+  --muted:    #8a9e95;
+  --accent:   #3ecf8e;
+  --accent2:  #27ae73;
+  --accent3:  #1a9960;
+  --gold:     #c8922a;
+  --gold2:    #e6b44e;
+  --green:    #1a9960;
+  --red:      #d94f4f;
+  --shadow:   0 2px 16px rgba(62,207,142,0.07);
+  --shadow2:  0 8px 36px rgba(62,207,142,0.09);
+  --pattern-color: rgba(62,207,142,0.10);
+  --pattern-stroke: rgba(62,207,142,0.28);
+  --spin-from: #3ecf8e;
+  --spin-to:   #1a9960;
+  --spin-text: #fff;
+}
+:root[data-theme="dark"] {
+  --bg:       #0a0f0c;
+  --bg2:      #0f1a13;
+  --bg3:      #142019;
+  --panel:    rgba(15,26,19,0.90);
+  --panel2:   rgba(10,15,12,0.80);
+  --border:   rgba(62,207,142,0.12);
+  --border2:  rgba(62,207,142,0.22);
+  --text:     #e8f5ee;
+  --text2:    #a8c4b4;
+  --muted:    #5a7a68;
+  --accent:   #3ecf8e;
+  --accent2:  #5edba8;
+  --accent3:  #85e8be;
+  --gold:     #f5c842;
+  --gold2:    #fde68a;
+  --green:    #3ecf8e;
+  --red:      #f87171;
+  --shadow:   0 2px 20px rgba(0,0,0,0.4);
+  --shadow2:  0 8px 40px rgba(0,0,0,0.5);
+  --pattern-color: rgba(62,207,142,0.06);
+  --pattern-stroke: rgba(62,207,142,0.15);
+  --spin-from: #3ecf8e;
+  --spin-to:   #1a9960;
+  --spin-text: #fff;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+  transition: background 0.4s, color 0.4s;
+}
+
+/* ── BRAND PATTERN BACKGROUND ── */
+.bg-pattern {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.bg-pattern svg {
+  width: 100%; height: 100%;
+  opacity: 1;
+}
+
+/* ── HEADER ── */
+header {
+  position: relative;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  height: 62px;
+  background: var(--panel);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border2);
+  box-shadow: var(--shadow);
+  transition: background 0.4s, border-color 0.4s;
+}
+
+.logo {
+  font-family: 'Cinzel', serif;
+  font-weight: 900;
+  font-size: 18px;
+  letter-spacing: 5px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+}
+.logo-gem { color: var(--accent); font-size: 20px; }
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Theme toggle */
+.theme-toggle {
+  width: 52px; height: 28px;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.3s;
+  flex-shrink: 0;
+}
+.theme-toggle::after {
+  content: '';
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 20px; height: 20px;
+  background: var(--accent);
+  border-radius: 50%;
+  transition: transform 0.3s, background 0.3s;
+}
+[data-theme="dark"] .theme-toggle::after { transform: translateX(24px); }
+.theme-icon {
+  position: absolute;
+  top: 50%; transform: translateY(-50%);
+  font-size: 11px;
+  pointer-events: none;
+}
+.theme-icon.sun { left: 6px; }
+.theme-icon.moon { right: 5px; }
+
+.network-badge {
+  background: rgba(62,207,142,0.12);
+  border: 1px solid rgba(62,207,142,0.4);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 11px;
+  color: var(--green);
+  font-family: 'Share Tech Mono', monospace;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 0.5px;
+}
+.net-dot {
+  width: 6px; height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* Connect Wallet button */
+.connect-btn {
+  background: linear-gradient(135deg, var(--spin-from), var(--spin-to));
+  border: none;
+  border-radius: 8px;
+  padding: 8px 18px;
+  color: #fff;
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 2px 12px rgba(62,207,142,0.3);
+  white-space: nowrap;
+}
+.connect-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(62,207,142,0.45); }
+
+.wallet-pill {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 6px 14px;
+}
+.wallet-pill.active { display: flex; }
+.wallet-bal {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 13px;
+  color: var(--accent2);
+  font-weight: bold;
+}
+.wallet-addr {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+.wallet-dot {
+  width: 8px; height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.disconnect-btn {
+  background: transparent;
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 6px 12px;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+  transition: all 0.2s;
+}
+.disconnect-btn:hover { border-color: var(--red); color: var(--red); }
+
+/* ── MAIN LAYOUT ── */
+main {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 22px;
+  padding: 26px 28px;
+  max-width: 1160px;
+  margin: 0 auto;
+}
+.left-col { display: flex; flex-direction: column; gap: 22px; }
+
+/* ── PANEL ── */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 26px;
+  box-shadow: var(--shadow2);
+  backdrop-filter: blur(12px);
+  transition: background 0.4s, border-color 0.4s;
+  position: relative;
+  overflow: hidden;
+}
+.panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 10%; right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.4;
+}
+
+.panel-title {
+  font-family: 'Cinzel', serif;
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--accent2);
+  text-transform: uppercase;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── SLOT REELS ── */
+.slot-eyebrow {
+  text-align: center;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 22px;
+}
+
+.reels-container {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+
+.reel-wrapper {
+  position: relative;
+  width: 126px;
+  height: 136px;
+  overflow: hidden;
+  border: 1.5px solid var(--border2);
+  border-radius: 12px;
+  background: var(--bg2);
+  box-shadow: inset 0 2px 12px rgba(0,0,0,0.08), var(--shadow);
+  transition: background 0.4s, border-color 0.4s;
+}
+.reel-wrapper::before, .reel-wrapper::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  height: 36px;
+  z-index: 5;
+  pointer-events: none;
+}
+.reel-wrapper::before { top: 0; background: linear-gradient(to bottom, var(--bg2), transparent); }
+.reel-wrapper::after  { bottom: 0; background: linear-gradient(to top, var(--bg2), transparent); }
+
+.center-line {
+  position: absolute;
+  top: 50%; left: 0; right: 0;
+  height: 50px;
+  transform: translateY(-50%);
+  border-top: 1.5px solid rgba(62,207,142,0.35);
+  border-bottom: 1.5px solid rgba(62,207,142,0.35);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.reel { position: absolute; top: 0; left: 0; right: 0; }
+
+.reel-symbol {
+  height: 136px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 50px;
+  color: var(--accent);
+  filter: drop-shadow(0 0 8px rgba(62,207,142,0.3));
+  user-select: none;
+  transition: color 0.3s;
+}
+
+@keyframes winGlow {
+  0%,100% { box-shadow: inset 0 2px 12px rgba(0,0,0,0.08), var(--shadow); border-color: var(--border2); }
+  50% { box-shadow: inset 0 2px 12px rgba(62,207,142,0.15), 0 0 24px rgba(62,207,142,0.4); border-color: var(--accent); }
+}
+.reel-wrapper.win { animation: winGlow 0.5s ease-in-out 3; }
+
+@keyframes reelBlur {
+  0%   { filter: blur(0px) brightness(1); }
+  30%  { filter: blur(4px) brightness(1.1); }
+  70%  { filter: blur(4px) brightness(1.1); }
+  100% { filter: blur(0px) brightness(1); }
+}
+.reel-wrapper.spinning { animation: reelBlur 0.65s ease-in-out; }
+
+/* ── BET CONTROLS ── */
+.bet-label {
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  text-align: center;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.bet-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.bet-btn {
+  width: 42px; height: 42px;
+  background: var(--bg3);
+  border: 1.5px solid var(--border2);
+  color: var(--text);
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'Share Tech Mono', monospace;
+  display: flex; align-items: center; justify-content: center;
+}
+.bet-btn:first-child { border-radius: 8px 0 0 8px; }
+.bet-btn:last-child  { border-radius: 0 8px 8px 0; }
+.bet-btn:hover { background: rgba(62,207,142,0.12); border-color: var(--accent); color: var(--accent2); }
+
+.bet-input {
+  background: var(--bg);
+  border: 1.5px solid var(--border2);
+  border-left: none; border-right: none;
+  color: var(--text);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 17px;
+  width: 110px; height: 42px;
+  text-align: center;
+  outline: none;
+  -moz-appearance: textfield;
+  transition: background 0.4s, color 0.4s;
+}
+.bet-input::-webkit-inner-spin-button,
+.bet-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+.bet-min {
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  margin-bottom: 20px;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+/* ── SPIN BUTTON ── */
+.spin-btn {
+  width: 100%;
+  padding: 17px;
+  background: linear-gradient(135deg, var(--spin-from) 0%, var(--spin-to) 100%);
+  border: none;
+  border-radius: 10px;
+  color: var(--spin-text);
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.2s;
+  box-shadow: 0 4px 20px rgba(62,207,142,0.35);
+  text-transform: uppercase;
+}
+.spin-btn::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -60%;
+  width: 55%;
+  height: 200%;
+  background: rgba(255,255,255,0.18);
+  transform: skewX(-22deg);
+  transition: left 0.5s;
+}
+.spin-btn:hover::before { left: 120%; }
+.spin-btn:hover { box-shadow: 0 6px 30px rgba(62,207,142,0.5); transform: translateY(-1px); }
+.spin-btn:active { transform: translateY(1px); box-shadow: 0 2px 10px rgba(62,207,142,0.3); }
+.spin-btn:disabled {
+  background: var(--bg3);
+  color: var(--muted);
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.win-message {
+  text-align: center;
+  margin-top: 16px;
+  min-height: 28px;
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  letter-spacing: 3px;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.win-message.show { opacity: 1; }
+
+/* ── RIGHT COLUMN ── */
+.right-col { display: flex; flex-direction: column; gap: 18px; }
+
+/* ── STATS ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+}
+.stat-box {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 10px;
+  text-align: center;
+  transition: background 0.4s, border-color 0.4s;
+}
+.stat-value {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 20px;
+  color: var(--text);
+  display: block;
+  margin-bottom: 4px;
+  font-weight: bold;
+}
+.stat-value.pos { color: var(--green); }
+.stat-value.neg { color: var(--red); }
+.stat-label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* ── LEADERBOARD ── */
+.lb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.refresh-btn {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  width: 28px; height: 28px;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  transition: all 0.3s;
+}
+.refresh-btn:hover { border-color: var(--accent); color: var(--accent2); transform: rotate(180deg); }
+
+.leaderboard { display: flex; flex-direction: column; gap: 7px; }
+.lb-row {
+  display: flex;
+  align-items: center;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  gap: 9px;
+  transition: border-color 0.2s, background 0.4s;
+}
+.lb-row:hover { border-color: var(--accent); }
+.lb-row.gold-row { border-color: rgba(200,146,42,0.3); background: rgba(200,146,42,0.04); }
+.lb-row.silver-row { border-color: rgba(160,160,160,0.2); }
+.lb-row.bronze-row { border-color: rgba(180,110,60,0.2); }
+
+.lb-rank { font-size: 15px; min-width: 22px; }
+.lb-addr { flex: 1; font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--muted); }
+.lb-right { text-align: right; }
+.lb-amount { font-family: 'Share Tech Mono', monospace; font-size: 12px; color: var(--green); font-weight: bold; display: block; }
+.lb-token { font-size: 9px; color: var(--muted); letter-spacing: 1px; }
+
+/* ── WALLET MODAL ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(0,0,0,0.45);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--panel);
+  border: 1.5px solid var(--border2);
+  border-radius: 18px;
+  padding: 32px 28px;
+  width: 380px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  animation: slideUp 0.25s ease-out;
+}
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+.modal-title {
+  font-family: 'Cinzel', serif;
+  font-size: 16px;
+  letter-spacing: 3px;
+  color: var(--text);
+  text-align: center;
+  margin-bottom: 6px;
+}
+.modal-sub {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 24px;
+  letter-spacing: 0.5px;
+}
+.wallet-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.wallet-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--bg2);
+  border: 1.5px solid var(--border2);
+  border-radius: 10px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  text-align: left;
+}
+.wallet-option:hover { border-color: var(--accent); background: rgba(62,207,142,0.06); }
+.wallet-icon { font-size: 24px; }
+.wallet-name { flex: 1; }
+.wallet-arrow { color: var(--muted); font-size: 16px; }
+.modal-close {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 10px;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 2px;
+  transition: all 0.2s;
+}
+.modal-close:hover { border-color: var(--red); color: var(--red); }
+
+/* ── CONFETTI ── */
+.confetti-container { position: fixed; inset: 0; pointer-events: none; z-index: 300; overflow: hidden; }
+@keyframes confettiFall {
+  0%   { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg) scale(0.5); opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- Brand Pattern Background (SVG, Ritual-style) -->
+<div class="bg-pattern">
+<svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Ritual brand: nested rotated squares with bracket/chain connectors, tiled at 45deg -->
+    <pattern id="ritualPat" x="0" y="0" width="160" height="160" patternUnits="userSpaceOnUse" patternTransform="rotate(0)">
+      <g fill="none" stroke="var(--pattern-stroke)" stroke-width="1">
+        <!-- Outer rotated square (diamond shape) -->
+        <rect x="30" y="30" width="100" height="100" rx="2" transform="rotate(45 80 80)" opacity="0.8"/>
+        <!-- Middle rotated square -->
+        <rect x="46" y="46" width="68" height="68" rx="2" transform="rotate(45 80 80)" opacity="0.6"/>
+        <!-- Inner rotated square -->
+        <rect x="60" y="60" width="40" height="40" rx="1" transform="rotate(45 80 80)" opacity="0.45"/>
+        <!-- Corner bracket connectors - top -->
+        <polyline points="80,2 80,18" opacity="0.4"/>
+        <!-- bottom -->
+        <polyline points="80,142 80,158" opacity="0.4"/>
+        <!-- left -->
+        <polyline points="2,80 18,80" opacity="0.4"/>
+        <!-- right -->
+        <polyline points="142,80 158,80" opacity="0.4"/>
+        <!-- L-bracket top-left -->
+        <polyline points="10,20 10,10 20,10" opacity="0.35"/>
+        <!-- L-bracket top-right -->
+        <polyline points="140,20 140,10 150,10" opacity="0.35"/>
+        <!-- L-bracket bottom-left -->
+        <polyline points="10,140 10,150 20,150" opacity="0.35"/>
+        <!-- L-bracket bottom-right -->
+        <polyline points="140,140 140,150 150,150" opacity="0.35"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#ritualPat)"/>
+</svg>
+</div>
+
+<!-- Wallet Connect Modal -->
+<div class="modal-overlay" id="walletModal">
+  <div class="modal">
+    <p class="modal-title">❖ CONNECT WALLET</p>
+    <p class="modal-sub">Choose a wallet to connect to Ritual Network</p>
+    <div class="wallet-options">
+      <button class="wallet-option" onclick="connectWallet('MetaMask','0xc3B1...f958','1128.25')">
+        <span class="wallet-icon">🦊</span>
+        <span class="wallet-name">MetaMask</span>
+        <span class="wallet-arrow">›</span>
+      </button>
+      <button class="wallet-option" onclick="connectWallet('WalletConnect','0xa9F2...3d71','842.00')">
+        <span class="wallet-icon">🔗</span>
+        <span class="wallet-name">WalletConnect</span>
+        <span class="wallet-arrow">›</span>
+      </button>
+      <button class="wallet-option" onclick="connectWallet('Coinbase Wallet','0x7b44...cc12','2500.50')">
+        <span class="wallet-icon">🔵</span>
+        <span class="wallet-name">Coinbase Wallet</span>
+        <span class="wallet-arrow">›</span>
+      </button>
+      <button class="wallet-option" onclick="connectWallet('Rabby','0xd31A...08e9','350.75')">
+        <span class="wallet-icon">🐰</span>
+        <span class="wallet-name">Rabby</span>
+        <span class="wallet-arrow">›</span>
+      </button>
+    </div>
+    <button class="modal-close" onclick="closeModal()">CANCEL</button>
+  </div>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="logo">
+    <span class="logo-gem">❖</span>
+    RITUAL SLOT
+  </div>
+  <div class="header-right">
+    <!-- Theme toggle -->
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle day/night">
+      <span class="theme-icon sun">☀</span>
+      <span class="theme-icon moon">☽</span>
+    </button>
+
+    <!-- Connected wallet (hidden until connected) -->
+    <div class="wallet-pill" id="walletPill">
+      <div class="wallet-dot"></div>
+      <span class="wallet-bal" id="walletBal">1128.25 RITUAL</span>
+      <span class="wallet-addr" id="walletAddrEl">0xc3B1...f958</span>
+      <button class="disconnect-btn" onclick="disconnectWallet()">DISCONNECT</button>
+    </div>
+
+    <!-- Connect button (visible until connected) -->
+    <button class="connect-btn" id="connectBtn" onclick="openModal()">CONNECT WALLET</button>
+
+    <div class="network-badge"><div class="net-dot"></div>Ritual Testnet</div>
+  </div>
+</header>
+
+<!-- Main -->
+<main>
+  <!-- LEFT: Slot Machine + Stats stacked -->
+  <div class="left-col">
+    <div class="panel">
+      <p class="slot-eyebrow">❖ &nbsp; Provably Fair · On-Chain &nbsp; ❖</p>
+
+      <div class="reels-container">
+        <div class="reel-wrapper" id="reel0">
+          <div class="center-line"></div>
+          <div class="reel" id="ri0"><div class="reel-symbol">❖</div></div>
+        </div>
+        <div class="reel-wrapper" id="reel1">
+          <div class="center-line"></div>
+          <div class="reel" id="ri1"><div class="reel-symbol">❖</div></div>
+        </div>
+        <div class="reel-wrapper" id="reel2">
+          <div class="center-line"></div>
+          <div class="reel" id="ri2"><div class="reel-symbol">❖</div></div>
+        </div>
+      </div>
+
+      <p class="bet-label">Bet Amount (RITUAL)</p>
+      <div class="bet-control">
+        <button class="bet-btn" onclick="changeBet(-0.001)">−</button>
+        <input class="bet-input" type="number" id="betInput" value="0.001" min="0.001" max="0.005" step="0.001">
+        <button class="bet-btn" onclick="changeBet(0.001)">+</button>
+      </div>
+      <p class="bet-min">MIN: 0.001 &nbsp;·&nbsp; MAX: 0.005 RITUAL</p>
+
+      <button class="spin-btn" id="spinBtn" onclick="spin()">❖ &nbsp; INVOKE THE RITUAL &nbsp; ❖</button>
+
+      <div class="win-message" id="winMessage"></div>
+    </div>
+
+    <!-- STATISTICS — below the machine -->
+    <div class="panel">
+      <p class="panel-title">📊 &nbsp; Statistics</p>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-value" id="sSpins">0</span>
+          <span class="stat-label">Spins</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value" id="sWins">0</span>
+          <span class="stat-label">Wins</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value" id="sRate">0.0%</span>
+          <span class="stat-label">Win Rate</span>
+        </div>
+        <div class="stat-box" id="pnlBox" style="border-color:rgba(62,207,142,0.25);background:rgba(62,207,142,0.04)">
+          <span class="stat-value pos" id="sPnl">+0.00</span>
+          <span class="stat-label">P&amp;L (RITUAL)</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value" id="sTotalBet">0.00</span>
+          <span class="stat-label">Total Bet</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value" id="sTotalWon">0.00</span>
+          <span class="stat-label">Total Won</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Leaderboard -->
+  <div class="right-col">
+    <div class="panel">
+      <div class="lb-header">
+        <p class="panel-title" style="margin:0">🏆 &nbsp; Top 100 Players</p>
+        <button class="refresh-btn" onclick="this.style.transform='rotate(360deg)'">↻</button>
+      </div>
+      <div class="leaderboard">
+        <div class="lb-row gold-row">
+          <span class="lb-rank">🥇</span>
+          <span class="lb-addr">0x7696...d993</span>
+          <div class="lb-right"><span class="lb-amount">+100.00</span><span class="lb-token">RITUAL</span></div>
+        </div>
+        <div class="lb-row silver-row">
+          <span class="lb-rank">🥈</span>
+          <span class="lb-addr">0xA904...AE80</span>
+          <div class="lb-right"><span class="lb-amount">+0.00</span><span class="lb-token">RITUAL</span></div>
+        </div>
+        <div class="lb-row bronze-row">
+          <span class="lb-rank">🥉</span>
+          <span class="lb-addr">0xadCF...6976</span>
+          <div class="lb-right"><span class="lb-amount">+0.50</span><span class="lb-token">RITUAL</span></div>
+        </div>
+        <div class="lb-row">
+          <span class="lb-rank" style="font-size:11px;color:var(--muted)">#4</span>
+          <span class="lb-addr">0xa136...46E1</span>
+          <div class="lb-right"><span class="lb-amount">+0.50</span><span class="lb-token">RITUAL</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="confetti-container" id="confetti"></div>
+
+<script>
+// ── THEME ──
+function toggleTheme() {
+  const html = document.documentElement;
+  html.dataset.theme = html.dataset.theme === 'light' ? 'dark' : 'light';
+}
+
+// ── WALLET ──
+let walletConnected = false;
+let balance = 0;
+
+function openModal() { document.getElementById('walletModal').classList.add('open'); }
+function closeModal() { document.getElementById('walletModal').classList.remove('open'); }
+
+function connectWallet(name, addr, bal) {
+  closeModal();
+  walletConnected = true;
+  balance = parseFloat(bal);
+  document.getElementById('walletPill').classList.add('active');
+  document.getElementById('connectBtn').style.display = 'none';
+  document.getElementById('walletAddrEl').textContent = addr;
+  updateWalletDisplay();
+}
+
+function disconnectWallet() {
+  walletConnected = false;
+  balance = 0;
+  document.getElementById('walletPill').classList.remove('active');
+  document.getElementById('connectBtn').style.display = '';
+}
+
+function updateWalletDisplay() {
+  document.getElementById('walletBal').textContent = balance.toFixed(3) + ' RITUAL';
+}
+
+// ── SLOT LOGIC ──
+const SYMBOLS = ['❖','❖','❖','✦','✦','◈','◈','⬡','⬟'];
+const PAYOUTS = {'❖❖❖':5,'✦✦✦':3,'◈◈◈':2,'⬡⬡⬡':1.5};
+const WIN_PROB = 0.30;
+
+let spinning = false;
+let spins=0, wins=0, totalBet=0, totalWon=0;
+
+function changeBet(d) {
+  const inp = document.getElementById('betInput');
+  let v = Math.round((parseFloat(inp.value) + d) * 1000) / 1000;
+  if (v < 0.001) v = 0.001;
+  if (v > 0.005) v = 0.005;
+  if (walletConnected && v > balance) v = balance;
+  inp.value = v.toFixed(3);
+}
+
+function randSym() { return SYMBOLS[Math.floor(Math.random()*SYMBOLS.length)]; }
+
+function animReel(idx, final, delay) {
+  return new Promise(res => {
+    const wrapper = document.getElementById('reel'+idx);
+    const inner   = document.getElementById('ri'+idx);
+    wrapper.classList.add('spinning');
+    let ticks = 0, max = 12 + delay*5;
+    const iv = setInterval(() => {
+      inner.innerHTML = `<div class="reel-symbol">${randSym()}</div>`;
+      if (++ticks >= max) {
+        clearInterval(iv);
+        inner.innerHTML = `<div class="reel-symbol">${final}</div>`;
+        wrapper.classList.remove('spinning');
+        res();
+      }
+    }, 55);
+  });
+}
+
+async function spin() {
+  if (spinning) return;
+  if (!walletConnected) { openModal(); return; }
+  const bet = parseFloat(document.getElementById('betInput').value);
+  if (bet < 0.001 || bet > 0.005 || bet > balance) { flashMsg('INSUFFICIENT RITUAL BALANCE', false); return; }
+
+  spinning = true;
+  balance -= bet; totalBet += bet; spins++;
+  updateWalletDisplay(); updateStats();
+  document.getElementById('spinBtn').disabled = true;
+  document.getElementById('winMessage').classList.remove('show');
+
+  // Decide result
+  let result;
+  if (Math.random() < WIN_PROB) {
+    const ws = ['❖','✦','◈','⬡'];
+    const s = ws[Math.floor(Math.random()*ws.length)];
+    result = [s,s,s];
+  } else {
+    do { result = [randSym(),randSym(),randSym()]; }
+    while (result[0]===result[1] && result[1]===result[2]);
+  }
+
+  await Promise.all([
+    animReel(0, result[0], 0),
+    new Promise(r => setTimeout(() => animReel(1,result[1],1).then(r), 260)),
+    new Promise(r => setTimeout(() => animReel(2,result[2],2).then(r), 520)),
+  ]);
+
+  const key = result.join('');
+  const mult = PAYOUTS[key];
+  if (mult) {
+    const won = bet * mult;
+    balance += won; totalWon += won; wins++;
+    for (let i=0;i<3;i++) {
+      const w = document.getElementById('reel'+i);
+      w.classList.add('win');
+      setTimeout(()=>w.classList.remove('win'),1800);
+    }
+    if (mult >= 5) { showConfetti(); flashMsg(`✦ JACKPOT! +${won.toFixed(3)} RITUAL ✦`, true); }
+    else flashMsg(`❖ YOU WON +${won.toFixed(3)} RITUAL ❖`, true);
+  } else {
+    flashMsg('THE RITUAL DEMANDS MORE...', false);
+  }
+
+  updateWalletDisplay(); updateStats();
+  spinning = false;
+  document.getElementById('spinBtn').disabled = false;
+}
+
+function flashMsg(msg, win) {
+  const el = document.getElementById('winMessage');
+  el.textContent = msg;
+  el.style.color = win ? 'var(--accent2)' : 'var(--muted)';
+  el.style.textShadow = win ? '0 0 16px rgba(62,207,142,0.5)' : 'none';
+  el.classList.add('show');
+  if (!win) setTimeout(()=>el.classList.remove('show'), 2500);
+}
+
+function updateStats() {
+  document.getElementById('sSpins').textContent = spins;
+  document.getElementById('sWins').textContent = wins;
+  document.getElementById('sRate').textContent = spins>0 ? ((wins/spins)*100).toFixed(1)+'%' : '0.0%';
+  const pnl = totalWon - totalBet;
+  const pEl = document.getElementById('sPnl');
+  pEl.textContent = (pnl>=0?'+':'')+pnl.toFixed(3);
+  pEl.className = 'stat-value '+(pnl>=0?'pos':'neg');
+  const box = document.getElementById('pnlBox');
+  box.style.borderColor = pnl>=0?'rgba(62,207,142,0.25)':'rgba(248,113,113,0.25)';
+  box.style.background  = pnl>=0?'rgba(62,207,142,0.04)':'rgba(248,113,113,0.04)';
+  document.getElementById('sTotalBet').textContent = totalBet.toFixed(3);
+  document.getElementById('sTotalWon').textContent = totalWon.toFixed(3);
+}
+
+function showConfetti() {
+  const c = document.getElementById('confetti');
+  const cols = ['#3ecf8e','#c8922a','#f5c842','#85e8be','#ffffff'];
+  for (let i=0;i<70;i++) {
+    const p = document.createElement('div');
+    p.style.cssText = `
+      position:absolute;
+      left:${Math.random()*100}%;
+      top:-12px;
+      width:${6+Math.random()*6}px;
+      height:${6+Math.random()*6}px;
+      background:${cols[Math.floor(Math.random()*cols.length)]};
+      border-radius:${Math.random()>.5?'50%':'2px'};
+      animation:confettiFall ${1.5+Math.random()*2}s ease-in ${Math.random()*0.6}s forwards;
+    `;
+    c.appendChild(p);
+    setTimeout(()=>p.remove(), 4000);
+  }
+}
+
+// Close modal on backdrop click
+document.getElementById('walletModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+</script>
+</body>
+</html>
